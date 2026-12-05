@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ai-ux-simplifier hero</title>
+<!-- Source of assets/ai-ux-simplifier-hero.gif. Recorded by capture.py. One loop is 12 seconds. -->
+<style>
+:root{--bg:#0f1118;--panel:#191c27;--panel2:#212534;--ink:#eceef6;--muted:#9aa1b8;--line:#2e3345;--brand:#9fb0ff;--go:#2fbf78;--warn:#f0b54a;--warn-soft:#3a2e12;--bad:#ff8a80}
+*{box-sizing:border-box}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{position:absolute;left:48px;right:48px;top:30px;display:flex;justify-content:space-between;align-items:center}
+.tag{font-weight:700;font-size:26px;letter-spacing:-.01em;transition:color .5s}
+.tag small{display:block;font-weight:500;font-size:15px;color:var(--muted);letter-spacing:0;margin-top:2px}
+.meter{display:flex;gap:10px}
+.m{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 16px;text-align:center;min-width:112px}
+.m b{display:block;font-size:26px;font-variant-numeric:tabular-nums;transition:color .4s}
+.m span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.done .m b{color:var(--go)}
+
+.app{position:absolute;left:48px;right:48px;top:122px;bottom:74px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;overflow:hidden}
+.g{position:relative;transition:opacity .5s,max-height .6s .25s,margin .6s .25s,padding .6s .25s;max-height:220px;overflow:hidden}
+.g.gone{opacity:0;max-height:0;margin:0!important;padding-top:0;padding-bottom:0}
+.stamp{position:absolute;right:10px;top:50%;transform:translateY(-50%) rotate(-4deg) scale(.6);opacity:0;font-weight:800;font-size:15px;letter-spacing:.1em;padding:5px 12px;border-radius:8px;border:2px solid;background:var(--bg);transition:opacity .2s,transform .25s cubic-bezier(.2,1.6,.4,1);z-index:3}
+.g.hit .stamp{opacity:1;transform:translateY(-50%) rotate(-4deg) scale(1)}
+.g.hit>*:not(.stamp){opacity:.35;transition:opacity .2s}
+.s-rem{color:var(--bad);border-color:var(--bad)}
+.s-dec{color:var(--go);border-color:var(--go)}
+.s-hid{color:var(--brand);border-color:var(--brand)}
+
+.steps{display:flex;gap:8px;margin-bottom:12px}
+.step{flex:1;background:var(--panel2);border-radius:8px;padding:7px 10px;font-size:13px;color:var(--muted)}
+.step.on{color:var(--ink);outline:1px solid var(--brand)}
+.tips{background:var(--panel2);border-radius:8px;padding:8px 12px;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.strip{display:flex;gap:8px;margin-bottom:12px}
+.strip div{flex:1;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--muted)}
+.strip b{display:block;color:var(--ink);font-size:15px}
+.grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr .8fr;gap:6px 8px;margin-bottom:12px;font-size:12.5px}
+.grid span{color:var(--muted);padding:4px 0}
+.grid i{font-style:normal;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--panel2);display:flex;justify-content:space-between}
+.grid i::after{content:"▾";color:var(--muted)}
+.grid em{font-style:normal;color:var(--warn);font-size:11.5px;padding:4px 0}
+.alert{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:12.5px;margin-bottom:12px}
+.ids{font:11.5px ui-monospace,Menlo,monospace;color:var(--muted);margin-bottom:12px;display:flex;gap:18px}
+.btns{display:flex;gap:8px}
+.btns span{border:1px solid var(--line);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;background:var(--panel2)}
+
+.decision{position:absolute;inset:0;display:grid;grid-template-columns:300px 1fr;gap:34px;align-items:center;padding:26px 60px;opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.done .decision{opacity:1;transform:none}
+.thing{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.art{aspect-ratio:1/1;background:linear-gradient(140deg,#1d2a6b,#5a3fb0 60%,#c2529a);padding:9%;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.art small{font-weight:700;letter-spacing:.16em;font-size:11px}
+.art b{font-size:27px;line-height:1.08}
+.cap{padding:10px 14px;font-size:14px}
+.right h2{margin:0 0 6px;font-size:30px;letter-spacing:-.01em}
+.right p{margin:0 0 22px;color:var(--muted);font-size:17px}
+.cta{display:block;text-align:center;background:var(--go);color:#06140c;font-weight:800;font-size:24px;border-radius:16px;padding:18px;transform:scale(.9);transition:transform .5s .5s cubic-bezier(.2,1.6,.4,1),box-shadow .5s .5s}
+.done .cta{transform:scale(1);box-shadow:0 0 0 8px rgba(47,191,120,.16)}
+.under{text-align:center;color:var(--muted);font-size:14px;margin-top:12px}
+
+.line{position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:21px;font-weight:600}
+.line span{position:absolute;left:0;right:0;bottom:0;transition:opacity .5s}
+.line .b{opacity:0}
+.done .line .a{opacity:0}
+.done .line .b{opacity:1}
+.line em{font-style:normal;color:var(--go)}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="tag" id="tag">Management screen<small id="sub">shows how the system works</small></div>
+  <div class="meter">
+    <div class="m"><b id="w">810</b><span>words</span></div>
+    <div class="m"><b id="c">6</b><span>clicks</span></div>
+    <div class="m"><b id="b">13</b><span id="bl">dropdowns</span></div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <div class="g" data-at="2300" data-off="3000"><div class="steps"><div class="step on">1 Upload</div><div class="step">2 Map columns</div><div class="step">3 Review and edit</div><div class="step">4 Import</div></div><b class="stamp s-rem">REMOVED</b></div>
+  <div class="g" data-at="3100" data-off="3800"><div class="tips">Tip: make sure the header row is the first row. Tip: prices must use a dot as the decimal separator. Tip: review every suggested mapping before you continue.</div><b class="stamp s-rem">REMOVED</b></div>
+  <div class="g" data-at="3900" data-off="4700"><div class="strip"><div><b>50</b>lines found</div><div><b>11 of 13</b>columns mapped</div><div><b>5</b>items need review</div><div><b>7</b>notes</div></div><b class="stamp s-dec">SYSTEM DECIDES</b></div>
+  <div class="g" data-at="4800" data-off="5700"><div class="grid">
+    <span>Part number</span><i>Mfr Part #</i><i>Text</i><i>Required</i><em>Suggested</em>
+    <span>Unit cost</span><i>Unit Price</i><i>Currency</i><i>Required</i><em>Suggested</em>
+    <span>List price</span><i>List Price</i><i>Currency</i><i>Optional</i><em>Suggested</em>
+    <span>Quantity</span><i>Qty</i><i>Number</i><i>Required</i><em>Suggested</em>
+  </div><b class="stamp s-dec">SYSTEM DECIDES</b></div>
+  <div class="g" data-at="5800" data-off="6500"><div class="alert">Warning: this import cannot be undone. Review all mappings, totals and notes carefully before you generate and import.</div><b class="stamp s-rem">REMOVED</b></div>
+  <div class="g" data-at="6600" data-off="7300"><div class="ids"><span>run_id 8f31c2</span><span>state PREFLIGHT_OK</span><span>tokens 10,200</span><span>rule R-14</span></div><b class="stamp s-hid">HIDDEN</b></div>
+  <div class="g" data-at="7300" data-off="7900"><div class="btns"><span>Back</span><span>Save draft</span><span>Validate</span><span>Re-map</span><span>Continue</span></div><b class="stamp s-rem">ONE BUTTON</b></div>
+
+  <div class="decision">
+    <div class="thing"><div class="art"><small>JUNIPER &amp; CO</small><b>The basics you wear every day</b></div><div class="cap">Made for every day. Pick yours.</div></div>
+    <div class="right">
+      <h2>Your ad is ready</h2>
+      <p>Same product, new opening line.</p>
+      <span class="cta">Publish paused</span>
+      <div class="under">Nothing spends until you turn it on.</div>
+    </div>
+  </div>
+</div>
+
+<div class="line"><span class="a">Every element is a silent question: <em style="color:var(--warn)">do I need to care about this?</em></span><span class="b">AI does the work. <em>The screen is where you decide.</em></span></div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, gs=[].slice.call(document.querySelectorAll('.g'));
+  function count(el,from,to,ms){var t0=performance.now();(function f(n){var k=Math.min(1,(n-t0)/ms);el.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(f)})(t0)}
+  function run(){
+    document.body.classList.remove('done');
+    $('tag').firstChild.nodeValue='Management screen'; $('sub').textContent='shows how the system works';
+    $('w').textContent=810; $('c').textContent=6; $('b').textContent=13;
+    gs.forEach(function(g){g.classList.remove('hit','gone');
+      setTimeout(function(){g.classList.add('hit')},+g.dataset.at);
+      setTimeout(function(){g.classList.add('gone')},+g.dataset.off);});
+    setTimeout(function(){count($('w'),810,25,5200);count($('c'),6,2,5200);count($('b'),13,0,5200)},2300);
+    setTimeout(function(){document.body.classList.add('done');$('tag').firstChild.nodeValue='Decision screen';$('sub').textContent='shows the result and asks: may I?'},8300);
+    setTimeout(run,12000);
+  }
+  window.__start=run;
+  if(!/manual/.test(location.search)) run();
+})();
+</script>
+</body>
+</html>

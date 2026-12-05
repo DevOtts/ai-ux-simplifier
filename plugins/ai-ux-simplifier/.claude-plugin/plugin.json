@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "ai-ux-simplifier",
+  "description": "Turn management screens into decision screens. Draws a minimal, working HTML mockup of a task before any UI is built: one screen, one big button, the answer already filled in by the system, 2 or 3 clicks from every entry point, a click counter, and an honest list of what the system cannot do yet. Checked by a script that fails the mockup when a rule is broken.",
+  "version": "0.1.0",
+  "author": {
+    "name": "DevOtts",
+    "url": "https://github.com/DevOtts"
+  },
+  "homepage": "https://github.com/DevOtts/ai-ux-simplifier",
+  "repository": "https://github.com/DevOtts/ai-ux-simplifier",
+  "license": "MIT",
+  "keywords": [
+    "ui",
+    "ux",
+    "ui-design",
+    "ux-design",
+    "mockup",
+    "prototype",
+    "wireframe",
+    "user-flow",
+    "simplify",
+    "redesign",
+    "fewer-clicks",
+    "friction",
+    "call-to-action",
+    "decision-screen",
+    "ai-native",
+    "human-in-the-loop",
+    "claude-code"
+  ]
+}

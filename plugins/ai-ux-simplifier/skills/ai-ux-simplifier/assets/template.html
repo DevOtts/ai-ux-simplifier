@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup — TASK NAME</title>
+<!--
+  ai-ux-simplifier template. Contract read by scripts/check.py (do not rename the hooks):
+    [data-door][data-goal]         an entry point; data-goal = click target for that entry (max 3)
+    [data-first="ask"]             on a door: open the question screen first (only when the system cannot decide)
+    .screen[data-screen][data-path] path = happy (exactly one) | side (question, adjust) | auto (progress, done)
+    [data-thing]                   the thing itself (the ad, the document). Its text does not count as running text
+    .cta                           the one primary button of a screen
+    [data-count]                   a click that counts toward the goal
+    [data-go="screen"]             navigate to a screen
+    [data-toggle="id"]             show/hide an element (advanced options: hidden by default)
+    [data-detail]                  technical detail; hidden until the "Detailed view" switch is on
+    .warn/.bad + data-problem      yellow/red only with the real problem named
+    .ok + data-verified            green only with what the system actually checked named
+    .err                           one short sentence + at least one button (the way out)
+    #lessons, #promises, #datanote the three honesty sections
+-->
+<style>
+:root{
+  --bg:#eef0f5;--surface:#fff;--surface-2:#f5f6fa;--ink:#171a26;--muted:#646b80;--line:#dcdfe8;
+  --brand:#2b3a8c;--brand-soft:#e6e9f8;
+  --go:#0f8a4f;--go-ink:#fff;--go-soft:#e2f4ea;
+  --check:#a86400;--check-soft:#fff1d6;
+  --stop:#b3261e;--stop-soft:#fde7e5;
+  --bar:#171a26;--bar-ink:#e9ebf3;--bar-muted:#9aa1b8;
+  --shadow:0 18px 50px rgba(23,26,38,.22);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1118;--surface:#191c27;--surface-2:#212534;--ink:#eceef6;--muted:#9aa1b8;--line:#2e3345;
+  --brand:#9fb0ff;--brand-soft:#262c4a;
+  --go:#2fbf78;--go-ink:#06140c;--go-soft:#17362a;
+  --check:#f0b54a;--check-soft:#3a2e12;
+  --stop:#ff8a80;--stop-soft:#3d1a17;
+  --bar:#07080c;--shadow:0 18px 50px rgba(0,0,0,.6);color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+h1,h2,h3{margin:0;text-wrap:balance}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 56px}
+
+/* demo bar: a testing aid, not product UI */
+.demobar{background:var(--bar);color:var(--bar-ink)}
+.demobar .wrap{padding-block:10px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:13px}
+.demobar .note{color:var(--bar-muted);flex:1 1 260px;min-width:0}
+.counter{font-variant-numeric:tabular-nums}
+.counter strong{font-size:15px}
+.counter.over strong{color:#ff8a80}
+.dbtn{background:transparent;border:1px solid #3a4058;color:var(--bar-ink);border-radius:999px;padding:4px 12px;font-size:12px}
+.dbtn[aria-pressed="true"]{background:var(--bar-ink);color:var(--bar)}
+
+/* host: where the person already is, with the doors */
+.stage{position:relative;margin-top:22px}
+.host{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;transition:filter .3s,opacity .3s}
+.host.dim{filter:saturate(.5);opacity:.4;pointer-events:none}
+.hosthead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.hosthead h2{font-size:18px}
+.hint{background:var(--brand-soft);color:var(--brand);border-radius:10px;padding:9px 12px;font-size:13.5px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface-2);margin-bottom:10px}
+.row b{display:block}
+.row span{color:var(--muted);font-size:13px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--surface)}
+.linkbtn{background:none;border:0;padding:0;color:var(--brand);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* the sheet: every door lands here */
+.sheet{position:absolute;left:50%;top:10px;width:min(100%,720px);transform:translateX(-50%);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px;z-index:5}
+.screen{animation:rise .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.sheet .x{position:absolute;top:12px;right:12px;border:0;background:transparent;font-size:22px;line-height:1;color:var(--muted);width:34px;height:34px;border-radius:8px}
+.sheet h2{font-size:22px;padding-right:34px}
+.lead{color:var(--muted);margin:4px 0 0}
+
+/* question: real values as buttons, never a table of fields */
+.choices{display:grid;gap:10px;margin-top:16px}
+.choice{display:flex;gap:12px;align-items:center;justify-content:space-between;text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:12px 14px}
+.choice:hover{border-color:var(--brand)}
+.choice span{color:var(--muted);font-size:13px;display:block}
+.choice em{font-style:normal;color:var(--brand);font-weight:600;font-size:13px;white-space:nowrap}
+
+/* progress */
+.making{display:grid;gap:12px;margin-top:18px}
+.mk{display:flex;gap:10px;align-items:center;color:var(--muted);transition:color .25s}
+.mk i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;color:transparent}
+.mk.on{color:var(--ink)}
+.mk.on i{border-color:var(--brand);border-top-color:transparent;animation:spin .7s linear infinite}
+.mk.done{color:var(--ink)}
+.mk.done i{background:var(--brand);border-color:var(--brand);color:var(--surface)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ready: the thing itself + one button */
+.ready{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;margin-top:16px;align-items:start}
+@media (max-width:680px){.ready{grid-template-columns:minmax(0,1fr)}.sheet{padding:18px 14px}}
+.thing{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.thing .art{aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:space-between;padding:8%;color:#fff;background:linear-gradient(140deg,#1d2a6b,#5a3fb0 60%,#c2529a)}
+.thing .art b{font-size:24px;line-height:1.1}
+.thing .cap{padding:10px 12px;font-size:14px}
+.side{display:grid;gap:14px;min-width:0}
+.why{margin:0}
+.cta{width:100%;border:0;border-radius:14px;background:var(--brand);color:var(--surface);padding:15px 18px;font-weight:700;font-size:18px;transition:transform .12s,filter .15s}
+.cta:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.cta[disabled]{background:var(--line);color:var(--muted);cursor:not-allowed;transform:none;filter:none}
+.under{color:var(--muted);font-size:13px;text-align:center;margin:-6px 0 0}
+.more{text-align:center}
+.adv{border:1px dashed var(--line);border-radius:12px;padding:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:13.5px}
+.chip[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:600}
+.detail{border-top:1px dashed var(--line);padding-top:12px;font-size:13px;color:var(--muted);display:grid;gap:4px}
+.detail div{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.detail code{font:12px ui-monospace,Menlo,monospace;color:var(--ink);overflow-wrap:anywhere}
+
+/* colour carries meaning, so it needs a reason */
+.warn{background:var(--check-soft);border-radius:12px;padding:12px}
+.warn p{margin:0 0 10px}
+.bad,.err{background:var(--stop-soft);color:var(--stop);border-radius:12px;padding:12px}
+.err p{margin:0 0 10px}
+.ok{color:var(--go);font-weight:600}
+.two{display:flex;flex-wrap:wrap;gap:8px}
+
+/* done */
+.done{text-align:center;padding:18px 0 4px;display:grid;gap:12px;justify-items:center}
+.tick{width:64px;height:64px;border-radius:50%;background:var(--go);display:grid;place-items:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.tick svg{width:30px;height:30px;stroke:var(--go-ink);stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .4s .25s ease forwards}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* honesty sections */
+.notes{margin-top:44px}
+.notes h2{font-size:20px;margin-bottom:4px}
+.notes>p{color:var(--muted);margin:0 0 14px;max-width:68ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td q{color:var(--muted);font-style:italic}
+.promises{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.promises li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.promises b{display:block}
+.promises span{color:var(--muted);font-size:13.5px}
+@media (prefers-reduced-motion:reduce){*,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="demobar"><div class="wrap">
+  <b>Mockup v1</b>
+  <span class="counter" id="counter">Clicks: <strong id="clicks">0</strong> · goal <span id="goal">2</span></span>
+  <span class="note" id="datanote">REAL: ad names. EXAMPLE: copy, artwork and numbers.</span>
+  <button class="dbtn" id="detailToggle" aria-pressed="false">Detailed view</button>
+  <button class="dbtn" id="errToggle" aria-pressed="false">Simulate error</button>
+  <button class="dbtn" id="reset">Start over</button>
+</div></div>
+
+<div class="wrap">
+  <div class="stage" id="stage">
+
+    <!-- HOST: the screen the person is already on. Every door opens the same sheet. -->
+    <div class="host" id="host">
+      <div class="hosthead">
+        <h2>Ads</h2>
+        <button class="btn primary" data-door="new" data-goal="3" data-first="ask" data-count>+ New ad</button>
+      </div>
+      <div class="hint">Click any entry point. They all land on the same screen.</div>
+      <div class="row">
+        <div><b>REAL_AD_01</b><span>Paused: the audience has seen it too often.</span></div>
+        <button class="btn primary" data-door="replace" data-goal="2" data-count>Create replacement</button>
+      </div>
+      <div class="row">
+        <div><b>REAL_AD_02</b><span>Running.</span></div>
+        <button class="btn" data-door="duplicate" data-goal="2" data-count>Duplicate</button>
+      </div>
+    </div>
+
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden>
+      <button class="x" id="close" aria-label="Close">×</button>
+
+      <!-- SIDE: the one question the system cannot answer. Real values as buttons. -->
+      <section class="screen" data-screen="ask" data-path="side" hidden>
+        <h2>Start from which ad?</h2>
+        <div class="choices">
+          <button class="choice" data-go="making" data-count><span><b>REAL_AD_02</b><span>Most sales in the last 7 days</span></span><em>Recommended</em></button>
+          <button class="choice" data-go="making" data-count><span><b>REAL_AD_01</b><span>Paused</span></span></button>
+        </div>
+      </section>
+
+      <!-- AUTO: the system works. Nothing to read, nothing to fill. -->
+      <section class="screen" data-screen="making" data-path="auto" data-next="ready" hidden>
+        <h2>Building the ad</h2>
+        <div class="making">
+          <div class="mk"><i>✓</i><span>Reading the original</span></div>
+          <div class="mk"><i>✓</i><span>Writing the copy</span></div>
+          <div class="mk"><i>✓</i><span>Making the artwork</span></div>
+        </div>
+      </section>
+
+      <!-- HAPPY: the answer arrives ready. The thing itself, one button. -->
+      <section class="screen" data-screen="ready" data-path="happy" hidden>
+        <h2>Your ad is ready</h2>
+        <div class="ready">
+          <div class="thing" data-thing>
+            <div class="art"><small>BRAND</small><b>The basics you wear every day</b></div>
+            <div class="cap">Made for every day. Pick yours.</div>
+          </div>
+          <div class="side">
+            <p class="why">Same product, new opening line.</p>
+
+            <div class="err" id="err" hidden>
+              <p>I couldn't make the artwork.</p>
+              <div class="two"><button class="btn" id="retry">Try again</button><button class="btn" id="noart">Use the original artwork</button></div>
+            </div>
+
+            <button class="cta" id="cta" data-go="done" data-count>Publish paused</button>
+            <p class="under">Nothing spends until you turn it on.</p>
+            <div class="more"><button class="linkbtn" data-toggle="adv">More options</button></div>
+            <div class="adv" id="adv" hidden>
+              <div class="chips">
+                <button class="chip" aria-pressed="true">Feed 1:1</button>
+                <button class="chip" aria-pressed="false">Feed 4:5</button>
+                <button class="chip" aria-pressed="false">Story 9:16</button>
+              </div>
+            </div>
+            <div class="detail" data-detail hidden>
+              <div><span>Destination ad set</span><code>REAL_ID</code></div>
+              <div><span>Same action from chat</span><code>tool_name</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AUTO: done. Green only because the system read the result back. -->
+      <section class="screen" data-screen="done" data-path="auto" hidden>
+        <div class="done">
+          <div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <h2>Ad created, paused</h2>
+          <p class="lead"><span class="ok" data-verified="status read back from the platform after publishing">Checked on the platform.</span></p>
+          <button class="btn primary" id="back">Back</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="notes" id="lessons">
+    <h2>Where each decision comes from</h2>
+    <p>What the first version showed, what people said, and where the lesson landed on this screen.</p>
+    <div class="tablewrap"><table>
+      <tr><th>Case</th><th>First version</th><th>Final version</th><th>On this screen</th></tr>
+      <tr><td><b>CASE</b></td><td>WHAT IT HAD. <q>real quote</q></td><td>WHAT IT BECAME.</td><td>WHERE IT LANDED HERE.</td></tr>
+    </table></div>
+  </section>
+
+  <section class="notes" id="promises">
+    <h2>What this mockup promises and the system does not do yet</h2>
+    <p>Each item has to exist before this screen is true.</p>
+    <ul class="promises">
+      <li><b>PROMISE</b><span>What the system lacks, and where that was checked.</span></li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+  var clicks=0, goal=2, timers=[], detail=false, simErr=false;
+  var sheet=$('#sheet'), host=$('#host');
+
+  function paint(){
+    $('#clicks').textContent=clicks; $('#goal').textContent=goal;
+    $('#counter').classList.toggle('over', clicks>goal);
+    $$('[data-detail]').forEach(function(el){el.hidden=!detail});
+    var s=$('.screen:not([hidden])'); $('#stage').style.minHeight=s?(sheet.offsetHeight+30)+'px':'';
+  }
+  function go(name){
+    timers.forEach(clearTimeout); timers=[];
+    $$('.screen').forEach(function(el){el.hidden=el.getAttribute('data-screen')!==name});
+    sheet.hidden=!name; host.classList.toggle('dim',!!name);
+    if(name==='ready'){ $('#err').hidden=!simErr; $('#cta').disabled=simErr; }
+    var cur=name&&$('.screen[data-screen="'+name+'"]');
+    if(cur&&cur.getAttribute('data-next')) run(cur);
+    paint();
+  }
+  function run(scr){
+    var lines=$$('.mk',scr), step=600;
+    lines.forEach(function(el,i){
+      el.classList.remove('on','done');
+      timers.push(setTimeout(function(){el.classList.add('on')},i*step));
+      timers.push(setTimeout(function(){el.classList.remove('on');el.classList.add('done')},i*step+step-80));
+    });
+    timers.push(setTimeout(function(){go(scr.getAttribute('data-next'))},lines.length*step+250));
+  }
+  function reset(){
+    clicks=0;goal=2;
+    $$('[data-toggle]').forEach(function(b){$('#'+b.getAttribute('data-toggle')).hidden=true});
+    go('');
+  }
+
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b||b.disabled) return;
+    if(b.hasAttribute('data-count')) clicks++;
+    if(b.hasAttribute('data-door')){ goal=+b.getAttribute('data-goal'); go(b.getAttribute('data-first')||'making'); return; }
+    if(b.hasAttribute('data-go')){ go(b.getAttribute('data-go')); return; }
+    if(b.hasAttribute('data-toggle')){ var t=$('#'+b.getAttribute('data-toggle')); t.hidden=!t.hidden; }
+    if(b.classList.contains('chip')) b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+    if(b.id==='detailToggle'){ detail=!detail; b.setAttribute('aria-pressed',detail); }
+    if(b.id==='errToggle'){ simErr=!simErr; b.setAttribute('aria-pressed',simErr); if(!$('.screen[data-screen="ready"]').hidden) go('ready'); }
+    if(b.id==='retry'||b.id==='noart'){ simErr=false; $('#errToggle').setAttribute('aria-pressed',false); go(b.id==='retry'?'making':'ready'); return; }
+    if(b.id==='close'||b.id==='back'||b.id==='reset'){ reset(); return; }
+    paint();
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') reset(); });
+  reset();
+})();
+</script>
+</body>
+</html>
